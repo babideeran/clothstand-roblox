@@ -1,0 +1,39 @@
+
+export default {
+	async fetch(request) {
+		let apiResponse;
+		try {
+			const targetUrls = await request.json();
+			const results = [];
+			for (const url of targetUrls) {
+				const resourceResult = await fetchResource(url);
+				results.push(resourceResult.response);
+				}
+				apiResponse = {
+					response: results,
+					result: "success"
+				};
+		} catch (error) {
+			apiResponse = {
+				result: "error",
+				error: error.toString()
+			};
+		}
+		return new Response(JSON.stringify(apiResponse), {
+			headers: { "Content-Type": "application/json" }
+		});
+	}
+};
+
+async function fetchResource(url) { 
+	let executionContext;
+	try {
+		const response = await fetch(url);
+		executionContext = { response: await response.json() };
+	} catch (error) {
+		executionContext = { response: null };
+	}
+	return executionContext;
+	}
+
+--The code which is present in cloudflare worker , roblox by default doesn't allow to request its own api points , so a proxy is needed 
